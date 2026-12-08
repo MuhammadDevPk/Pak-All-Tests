@@ -7,7 +7,6 @@ namespace App\Http\Controllers;
 use App\Models\ContentModule;
 use App\Models\Domain;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -21,7 +20,7 @@ class WelcomeController extends Controller
             ->whereHas('contentModules', fn (Builder $query) => $query->where('is_active', true))
             ->with([
                 'parent:id,name,slug',
-                'contentModules' => fn (HasMany $query) => $query
+                'contentModules' => fn ($query) => $query
                     ->where('is_active', true)
                     ->withCount(['questions' => fn (Builder $q) => $q->where('is_active', true)])
                     ->orderBy('sort_order')
@@ -73,7 +72,7 @@ class WelcomeController extends Controller
                     'id' => $domain->id,
                     'name' => $domain->name,
                     'slug' => $domain->slug,
-                    'badge' => $domain->parent?->name ?? $domain->code ?? 'Official Program',
+                    'badge' => $domain->parent->name ?? $domain->code ?? 'Official Program',
                     'description' => 'Interactive preparation track featuring '.implode(', ', $summaryParts).'.',
                     'features' => $features,
                     'total_questions' => $totalQuestions,
