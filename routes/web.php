@@ -10,10 +10,11 @@ use App\Http\Controllers\McqExecutionController;
 use App\Http\Controllers\SubscriptionReceiptController;
 use App\Http\Controllers\Teams\TeamInvitationController;
 use App\Http\Controllers\WeakQuestionsController;
+use App\Http\Controllers\WelcomeController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
-Route::inertia('/', 'Welcome')->name('home');
+Route::get('/', WelcomeController::class)->name('home');
 Route::post('/guest-login', GuestLoginController::class)->name('guest.login');
 
 Route::get('/ping', function () {

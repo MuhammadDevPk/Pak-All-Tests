@@ -117,4 +117,37 @@ class ContentModule extends Model
 
         return 'mcq_test';
     }
+
+    /**
+     * Determine whether this module has active questions or document files.
+     */
+    public function hasMaterial(): bool
+    {
+        if (! $this->is_active) {
+            return false;
+        }
+
+        $questionsCount = $this->questions_count ?? $this->questions()->where('is_active', true)->count();
+
+        if ($questionsCount > 0) {
+            return true;
+        }
+
+        if ($this->module_type === 'pdf_repo') {
+            $meta = is_array($this->content_meta) ? $this->content_meta : [];
+
+            if (filled($meta['file_url'] ?? null) || filled($meta['document_file'] ?? null)) {
+                return true;
+            }
+
+            $files = $meta['files'] ?? [];
+
+            return is_array($files) && collect($files)->contains(
+                fn (mixed $file): bool => is_array($file)
+                    && (filled($file['file_url'] ?? null) || filled($file['document_file'] ?? null))
+            );
+        }
+
+        return false;
+    }
 }

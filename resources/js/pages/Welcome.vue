@@ -3,6 +3,13 @@ import { Head, Link, router, usePage } from '@inertiajs/vue3';
 import { ref, computed } from 'vue';
 import AppLogoIcon from '@/components/AppLogoIcon.vue';
 
+const props = defineProps({
+    domains: {
+        type: Array,
+        default: () => [],
+    },
+});
+
 const page = usePage();
 const platform = computed(() => page.props.platform || {});
 const isAuthenticated = computed(() => !!page.props.auth?.user);
@@ -16,66 +23,17 @@ const activeTab = ref('Test Engine');
 // Simulated MCQ options
 const simOptions = ['Ear', 'Nose', 'Tongue', 'Hand'];
 
-// Flagship Exam Programs
-const examCategories = [
-    {
-        title: 'Armed Forces & Defense',
-        badge: 'PMA / ISSB / PAF / Navy',
-        description:
-            'Complete selection pipeline testing from initial computerized intelligence tests to 4-day ISSB psychological evaluations.',
-        slug: 'pma-initial-course',
-        features: [
-            'Verbal & Non-Verbal Matrix Reasoning',
-            'Word Association (WAT) & Situation Reactions (SRT)',
-            'Academic Selection Tests (GK, English, Physics)',
-            'Military Board Oral Interview Prompts',
-        ],
-        actionLabel: 'Launch PMA Course',
-    },
-    {
-        title: 'GD Pilot — Pakistan Air Force',
-        badge: 'PAF / GD Pilot',
-        description:
-            'Pakistan Air Force GD Pilot course: academic question banks for English, Mathematics, and Physics with timed practice tests.',
-        slug: 'gd-pilot',
-        features: [
-            'English, Mathematics & Physics MCQ banks',
-            '336 verified questions',
-            'Timed practice with instant scoring',
-            '60% / 45-minute phase gating',
-        ],
-        actionLabel: 'Launch GD Pilot Course',
-    },
-    {
-        title: 'Civil Services (CSS / PMS)',
-        badge: 'FPSC Competitive Examination',
-        description:
-            'Rigorous preparation for compulsory and optional papers with rubric-driven subjective evaluations.',
-        slug: 'css-exam-2027',
-        note: 'Currently empty — the question bank is being built and courses are on the way.',
-        features: [
-            '2,500-Word English Essay Evaluation Workspace',
-            'General Science & Ability (MPT) MCQs',
-            'Past Papers Compilation (2015–2026 Archive)',
-            'Current Affairs Monthly Dossiers',
-        ],
-        actionLabel: 'Explore CSS Curriculum',
-    },
-    {
-        title: 'Higher Education & Entry Tests',
-        badge: 'MDCAT / ECAT / NUST / GAT',
-        description:
-            'High-yield subject banks engineered for competitive medical, engineering, and graduate admission tests.',
-        slug: null,
-        features: [
-            'Chapter-Wise Analytical MCQs',
-            'Simulated Full-Length Timed Grand Tests',
-            'Detailed Step-by-Step Problem Explanations',
-            'Accuracy & Topic Mastery Progress Rings',
-        ],
-        actionLabel: 'View Test Banks',
-    },
-];
+const programGridClass = computed(() => {
+    if (props.domains.length === 1) {
+        return 'mx-auto grid max-w-md grid-cols-1 gap-6';
+    }
+
+    if (props.domains.length === 2) {
+        return 'mx-auto grid max-w-4xl grid-cols-1 gap-6 md:grid-cols-2';
+    }
+
+    return 'grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3';
+});
 
 // Interactive cloud tags (Screenshot 2)
 const cloudTags = [
@@ -1490,34 +1448,34 @@ const cloudTags = [
                     </p>
                 </div>
 
-                <div class="grid grid-cols-1 gap-6 md:grid-cols-3">
+                <div v-if="domains.length > 0" :class="programGridClass">
                     <div
-                        v-for="(cat, idx) in examCategories"
-                        :key="idx"
+                        v-for="domain in domains"
+                        :key="domain.id"
                         class="flex flex-col justify-between rounded-3xl border border-zinc-200/80 bg-white p-7 shadow-xs transition-all hover:border-zinc-300 dark:border-zinc-800 dark:bg-zinc-900/60"
                     >
                         <div>
                             <span
                                 class="mb-3 inline-block rounded-full border border-sky-100 bg-sky-50 px-3 py-1 text-xs font-bold text-sky-700 dark:border-sky-900 dark:bg-sky-950/40 dark:text-sky-300"
                             >
-                                {{ cat.badge }}
+                                {{ domain.badge }}
                             </span>
                             <h3
                                 class="mb-2 text-xl font-bold text-brand-heading"
                             >
-                                {{ cat.title }}
+                                {{ domain.name }}
                             </h3>
                             <p
                                 class="mb-6 text-xs leading-relaxed text-brand-muted"
                             >
-                                {{ cat.description }}
+                                {{ domain.description }}
                             </p>
 
                             <ul
                                 class="mb-6 space-y-2.5 border-t border-zinc-100 pt-4 text-xs text-zinc-700 dark:border-zinc-800 dark:text-zinc-300"
                             >
                                 <li
-                                    v-for="(feat, fIdx) in cat.features"
+                                    v-for="(feat, fIdx) in domain.features"
                                     :key="fIdx"
                                     class="flex items-start gap-2"
                                 >
@@ -1527,39 +1485,28 @@ const cloudTags = [
                                     <span>{{ feat }}</span>
                                 </li>
                             </ul>
-                            <p
-                                v-if="cat.note"
-                                class="mb-2 flex items-start gap-1.5 text-[11px] leading-relaxed text-amber-700 dark:text-amber-400"
-                            >
-                                <span aria-hidden="true">ⓘ</span>
-                                <span>{{ cat.note }}</span>
-                            </p>
                         </div>
 
                         <div>
                             <Link
-                                v-if="cat.slug && isAuthenticated"
-                                :href="`/d/${cat.slug}`"
+                                :href="
+                                    isAuthenticated
+                                        ? `/d/${domain.slug}`
+                                        : `/register?redirect=${encodeURIComponent(`/d/${domain.slug}`)}`
+                                "
                                 class="inline-flex w-full items-center justify-center rounded-full bg-zinc-950 py-3 text-xs font-semibold text-white shadow-xs transition-all hover:bg-zinc-800 active:scale-95 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200"
                             >
-                                {{ cat.actionLabel }} →
+                                Launch {{ domain.name }} →
                             </Link>
-                            <Link
-                                v-else-if="cat.slug"
-                                href="/register"
-                                class="inline-flex w-full items-center justify-center rounded-full bg-zinc-950 py-3 text-xs font-semibold text-white shadow-xs transition-all hover:bg-zinc-800 active:scale-95 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200"
-                            >
-                                {{ cat.actionLabel }} →
-                            </Link>
-                            <button
-                                v-else
-                                type="button"
-                                class="inline-flex w-full cursor-not-allowed items-center justify-center rounded-full border border-zinc-200 bg-zinc-50 py-3 text-xs font-medium text-zinc-400 dark:border-zinc-800 dark:bg-zinc-900"
-                            >
-                                In Active Deployment
-                            </button>
                         </div>
                     </div>
+                </div>
+                <div
+                    v-else
+                    class="mx-auto max-w-xl rounded-3xl border border-dashed border-zinc-200 bg-white/70 p-8 text-center text-sm text-brand-muted dark:border-zinc-800 dark:bg-zinc-900/40"
+                >
+                    Exam courses are currently being prepared. Check back
+                    shortly.
                 </div>
             </section>
 
